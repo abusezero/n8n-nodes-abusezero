@@ -1,0 +1,18 @@
+{
+	"node": "@abusezero/n8n-nodes-abusezero.abuseZero",
+	"nodeVersion": "1.0",
+	"codexVersion": "1.0",
+	"categories": ["Development"],
+	"resources": {
+		"credentialDocumentation": [
+			{
+				"url": "https://docs.abusezero.com/docs/keys-and-access?utm_source=n8n&utm_medium=package#secret-and-restricted-keys"
+			}
+		],
+		"primaryDocumentation": [
+			{
+				"url": "https://docs.abusezero.com/docs/api-reference?utm_source=n8n&utm_medium=package"
+			}
+		]
+	}
+}

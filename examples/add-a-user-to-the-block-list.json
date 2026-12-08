@@ -1,0 +1,79 @@
+{
+	"name": "Add a user to the block list",
+	"nodes": [
+		{
+			"parameters": {},
+			"id": "d37bde70-ec5c-450f-a89a-c552460cab10",
+			"name": "When clicking Execute workflow",
+			"type": "n8n-nodes-base.manualTrigger",
+			"typeVersion": 1,
+			"position": [0, 300]
+		},
+		{
+			"parameters": {
+				"assignments": {
+					"assignments": [
+						{
+							"id": "158e89a7-b4f8-4202-a99a-67efe0a9f2f1",
+							"name": "email",
+							"value": "name@email.com",
+							"type": "string"
+						},
+						{
+							"id": "00959304-abdf-4a93-8566-ee903e53af69",
+							"name": "reason",
+							"value": "Repeat trial claims confirmed by the support team",
+							"type": "string"
+						}
+					]
+				},
+				"options": {}
+			},
+			"id": "e0ee4366-6617-4257-ab36-f91b00604cf7",
+			"name": "Support ticket",
+			"type": "n8n-nodes-base.set",
+			"typeVersion": 3.4,
+			"position": [240, 300]
+		},
+		{
+			"parameters": {
+				"resource": "accessList",
+				"operation": "add",
+				"kind": "block",
+				"type": "email",
+				"value": "={{ $json.email }}",
+				"reason": "={{ $json.reason }}",
+				"additionalFields": {},
+				"options": {}
+			},
+			"id": "f5da25c1-5a67-47d7-b869-058156ee3658",
+			"name": "Add to the block list",
+			"type": "@abusezero/n8n-nodes-abusezero.abuseZero",
+			"typeVersion": 1,
+			"position": [480, 300]
+		},
+		{
+			"parameters": {
+				"content": "## Add a user to the block list\nThe **Support ticket** step stands in for your help desk. AbuseZero adds the email address to the block list with the ticket's reason, so the user's next claim is denied.\n\nThe key needs `operations:configuration`. The response's `status` is `already_listed` when the address already has an entry.",
+				"height": 260,
+				"width": 420
+			},
+			"id": "b2745416-ab4f-4dae-a052-1c46b25dc96b",
+			"name": "About this workflow",
+			"type": "n8n-nodes-base.stickyNote",
+			"typeVersion": 1,
+			"position": [-20, -60]
+		}
+	],
+	"connections": {
+		"When clicking Execute workflow": {
+			"main": [[{ "node": "Support ticket", "type": "main", "index": 0 }]]
+		},
+		"Support ticket": {
+			"main": [[{ "node": "Add to the block list", "type": "main", "index": 0 }]]
+		}
+	},
+	"settings": {
+		"executionOrder": "v1"
+	}
+}

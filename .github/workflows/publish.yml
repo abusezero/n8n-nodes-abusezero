@@ -1,0 +1,82 @@
+# Publishes @abusezero/n8n-nodes-abusezero to npm with provenance when a version tag such as v0.1.0 is pushed.
+# The build job lints, builds and packs the tagged commit, which must be on main and match package.json's version.
+# The publish job waits for approval in the Production environment, then publishes the packed file unchanged.
+name: Publish
+on:
+  push:
+    tags:
+      - 'v[0-9]+.[0-9]+.[0-9]+'
+permissions: {}
+concurrency:
+  group: npm-publish
+  cancel-in-progress: false
+jobs:
+  build:
+    if: github.repository == 'abusezero/n8n-nodes-abusezero'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '26.13.1'
+      - name: Check the tag
+        shell: bash
+        run: |
+          set -euo pipefail
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main
+          version=$(node -p 'require("./package.json").version')
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          [[ "$GITHUB_REF_NAME" == "v$version" ]]
+      - name: Lint, build and pack
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm install --global --ignore-scripts npm@11.20.0
+          npm install --ignore-scripts --no-audit --no-fund
+          npm run lint
+          npm run build
+          mkdir "$RUNNER_TEMP/package"
+          npm pack --ignore-scripts --pack-destination "$RUNNER_TEMP/package"
+          cd "$RUNNER_TEMP/package"
+          [[ "$(ls | wc -l)" -eq 1 ]]
+          sha512sum ./*.tgz | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: package
+          path: ${{ runner.temp }}/package/
+          if-no-files-found: error
+  publish:
+    needs: build
+    if: github.repository == 'abusezero/n8n-nodes-abusezero'
+    runs-on: ubuntu-24.04
+    environment:
+      name: Production
+      url: https://www.npmjs.com/package/@abusezero/n8n-nodes-abusezero
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '26.13.1'
+          registry-url: https://registry.npmjs.org
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: package
+          path: package
+      - name: Publish with provenance
+        shell: bash
+        env:
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          set -euo pipefail
+          npm install --global --ignore-scripts npm@11.20.0
+          [[ "$(ls package | wc -l)" -eq 1 ]]
+          archive=$(ls package/abusezero-n8n-nodes-abusezero-*.tgz)
+          # Uses the Production environment's NPM_TOKEN when it's set, and npm trusted publishing otherwise.
+          if [[ -n "$NPM_TOKEN" ]]; then export NODE_AUTH_TOKEN="$NPM_TOKEN"; fi
+          npm publish "$archive" --provenance --access public --ignore-scripts

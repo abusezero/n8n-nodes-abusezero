@@ -1,0 +1,187 @@
+{
+	"name": "Evaluate a signup before granting free credits",
+	"nodes": [
+		{
+			"parameters": {
+				"httpMethod": "POST",
+				"path": "signup-free-credits",
+				"options": {}
+			},
+			"id": "b43fc5ad-01a7-4044-a429-7a16412cfe5c",
+			"name": "New signup",
+			"type": "n8n-nodes-base.webhook",
+			"typeVersion": 2,
+			"position": [0, 300],
+			"webhookId": "b7a84bda-94fc-4e7e-a53c-809ba60d90c6"
+		},
+		{
+			"parameters": {
+				"resource": "evaluation",
+				"operation": "create",
+				"benefit": "free_credits",
+				"claimId": "={{ 'signup-' + $json.body.user_id }}",
+				"email": "={{ $json.body.email }}",
+				"additionalFields": {
+					"userId": "={{ $json.body.user_id }}",
+					"ip": "={{ $json.body.ip }}",
+					"userAgent": "={{ $json.body.user_agent }}"
+				},
+				"options": {}
+			},
+			"id": "50aad8e7-0c72-4142-92ac-ca795ec0f334",
+			"name": "Evaluate the claim",
+			"type": "@abusezero/n8n-nodes-abusezero.abuseZero",
+			"typeVersion": 1,
+			"position": [240, 300]
+		},
+		{
+			"parameters": {
+				"rules": {
+					"values": [
+						{
+							"conditions": {
+								"options": {
+									"caseSensitive": true,
+									"leftValue": "",
+									"typeValidation": "loose",
+									"version": 2
+								},
+								"conditions": [
+									{
+										"id": "6c42fbc7-6636-4938-9daf-fb79e74ef88c",
+										"leftValue": "={{ $json.result }}",
+										"rightValue": "allow",
+										"operator": { "type": "string", "operation": "equals" }
+									}
+								],
+								"combinator": "and"
+							},
+							"renameOutput": true,
+							"outputKey": "Allow"
+						},
+						{
+							"conditions": {
+								"options": {
+									"caseSensitive": true,
+									"leftValue": "",
+									"typeValidation": "loose",
+									"version": 2
+								},
+								"conditions": [
+									{
+										"id": "794d3967-d428-4c42-83af-552abc405736",
+										"leftValue": "={{ $json.result }}",
+										"rightValue": "deny",
+										"operator": { "type": "string", "operation": "equals" }
+									}
+								],
+								"combinator": "and"
+							},
+							"renameOutput": true,
+							"outputKey": "Deny"
+						},
+						{
+							"conditions": {
+								"options": {
+									"caseSensitive": true,
+									"leftValue": "",
+									"typeValidation": "loose",
+									"version": 2
+								},
+								"conditions": [
+									{
+										"id": "98fd43ad-7277-4872-bf8d-4ee1c3e7510a",
+										"leftValue": "={{ $json.status }}",
+										"rightValue": "skipped",
+										"operator": { "type": "string", "operation": "equals" }
+									}
+								],
+								"combinator": "and"
+							},
+							"renameOutput": true,
+							"outputKey": "Skipped"
+						}
+					]
+				},
+				"options": {}
+			},
+			"id": "c85f088a-0a88-4333-9f47-7d6d2d14609a",
+			"name": "Allow, deny or skipped",
+			"type": "n8n-nodes-base.switch",
+			"typeVersion": 3.2,
+			"position": [480, 300]
+		},
+		{
+			"parameters": {},
+			"id": "27a67ac3-0ecb-42e9-a286-addefec12e23",
+			"name": "Grant the free credits",
+			"type": "n8n-nodes-base.noOp",
+			"typeVersion": 1,
+			"position": [720, 120]
+		},
+		{
+			"parameters": {
+				"resource": "outcome",
+				"operation": "report",
+				"evaluationId": "={{ $('Evaluate the claim').item.json.id }}",
+				"outcome": "granted",
+				"additionalFields": {},
+				"options": {}
+			},
+			"id": "e0a15a55-b983-4c29-b7be-e1a478f5d7e8",
+			"name": "Report the grant",
+			"type": "@abusezero/n8n-nodes-abusezero.abuseZero",
+			"typeVersion": 1,
+			"position": [960, 120]
+		},
+		{
+			"parameters": {},
+			"id": "8c714bba-c6e4-4632-8d52-7410acd09d8e",
+			"name": "Don't grant",
+			"type": "n8n-nodes-base.noOp",
+			"typeVersion": 1,
+			"position": [720, 300]
+		},
+		{
+			"parameters": {},
+			"id": "3dd158ba-d7d5-41fb-8f86-09f68c874723",
+			"name": "Hold the grant",
+			"type": "n8n-nodes-base.noOp",
+			"typeVersion": 1,
+			"position": [720, 480]
+		},
+		{
+			"parameters": {
+				"content": "## Evaluate a signup before granting free credits\nThe webhook receives `email`, `user_id`, `ip` and `user_agent` for each new signup. AbuseZero evaluates the claim to the `free_credits` benefit.\n\n- **Allow:** grant the credits, then report the grant.\n- **Deny:** don't grant.\n- **Skipped:** no result was decided, so don't grant yet.\n\nReplace the three placeholder steps with your own.",
+				"height": 300,
+				"width": 420
+			},
+			"id": "95733147-2786-47eb-9d5d-c48204ed5b41",
+			"name": "About this workflow",
+			"type": "n8n-nodes-base.stickyNote",
+			"typeVersion": 1,
+			"position": [-20, -120]
+		}
+	],
+	"connections": {
+		"New signup": {
+			"main": [[{ "node": "Evaluate the claim", "type": "main", "index": 0 }]]
+		},
+		"Evaluate the claim": {
+			"main": [[{ "node": "Allow, deny or skipped", "type": "main", "index": 0 }]]
+		},
+		"Allow, deny or skipped": {
+			"main": [
+				[{ "node": "Grant the free credits", "type": "main", "index": 0 }],
+				[{ "node": "Don't grant", "type": "main", "index": 0 }],
+				[{ "node": "Hold the grant", "type": "main", "index": 0 }]
+			]
+		},
+		"Grant the free credits": {
+			"main": [[{ "node": "Report the grant", "type": "main", "index": 0 }]]
+		}
+	},
+	"settings": {
+		"executionOrder": "v1"
+	}
+}

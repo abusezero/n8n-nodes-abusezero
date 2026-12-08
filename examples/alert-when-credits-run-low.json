@@ -1,0 +1,89 @@
+{
+	"name": "Alert when credits run low",
+	"nodes": [
+		{
+			"parameters": {
+				"rule": {
+					"interval": [{ "triggerAtHour": 9 }]
+				}
+			},
+			"id": "ee852b32-e982-4053-ae61-0591af7fb9e9",
+			"name": "Every day at 9:00",
+			"type": "n8n-nodes-base.scheduleTrigger",
+			"typeVersion": 1.2,
+			"position": [0, 300]
+		},
+		{
+			"parameters": {
+				"resource": "account",
+				"operation": "getStatus"
+			},
+			"id": "e488bcb6-64b5-41ff-a03e-8296f7dd589f",
+			"name": "Get the account status",
+			"type": "@abusezero/n8n-nodes-abusezero.abuseZero",
+			"typeVersion": 1,
+			"position": [240, 300]
+		},
+		{
+			"parameters": {
+				"conditions": {
+					"options": {
+						"caseSensitive": true,
+						"leftValue": "",
+						"typeValidation": "loose",
+						"version": 2
+					},
+					"conditions": [
+						{
+							"id": "691ba22d-3e6a-4f20-b468-6fb962d2e3ee",
+							"leftValue": "={{ $json.credits.state }}",
+							"rightValue": "ok",
+							"operator": { "type": "string", "operation": "notEquals" }
+						}
+					],
+					"combinator": "and"
+				},
+				"options": {}
+			},
+			"id": "d6c6597d-2739-473d-b4e0-a53ab0ccd710",
+			"name": "Credits low or used up?",
+			"type": "n8n-nodes-base.if",
+			"typeVersion": 2.2,
+			"position": [480, 300]
+		},
+		{
+			"parameters": {},
+			"id": "0c210ffb-9209-46c0-af99-2ce13b835c96",
+			"name": "Send an alert",
+			"type": "n8n-nodes-base.noOp",
+			"typeVersion": 1,
+			"position": [720, 200]
+		},
+		{
+			"parameters": {
+				"content": "## Alert when credits run low\nEvery day, AbuseZero returns the workspace's credits. `credits.state` is `ok`, `low` or `exhausted`. When it isn't `ok`, replace **Send an alert** with your own message step. Reading the account status uses no credits.",
+				"height": 240,
+				"width": 420
+			},
+			"id": "7a61e704-1fd8-40d5-86c3-d5786f3796c1",
+			"name": "About this workflow",
+			"type": "n8n-nodes-base.stickyNote",
+			"typeVersion": 1,
+			"position": [-20, -40]
+		}
+	],
+	"connections": {
+		"Every day at 9:00": {
+			"main": [[{ "node": "Get the account status", "type": "main", "index": 0 }]]
+		},
+		"Get the account status": {
+			"main": [[{ "node": "Credits low or used up?", "type": "main", "index": 0 }]]
+		},
+		"Credits low or used up?": {
+			"main": [[{ "node": "Send an alert", "type": "main", "index": 0 }], []]
+		}
+	},
+	"settings": {
+		"executionOrder": "v1"
+	}
+}

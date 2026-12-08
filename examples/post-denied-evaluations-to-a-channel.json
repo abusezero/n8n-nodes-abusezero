@@ -1,0 +1,69 @@
+{
+	"name": "Post denied evaluations to a channel",
+	"nodes": [
+		{
+			"parameters": {
+				"events": ["evaluation.completed"],
+				"benefitIds": "",
+				"deniedOnly": true
+			},
+			"id": "e494f877-58c5-40d4-a18d-8af5b7ee278f",
+			"name": "When an evaluation is denied",
+			"type": "@abusezero/n8n-nodes-abusezero.abuseZeroTrigger",
+			"typeVersion": 1,
+			"position": [0, 300],
+			"webhookId": "e926730c-980c-4ffd-8ca6-36012cec4e96"
+		},
+		{
+			"parameters": {
+				"assignments": {
+					"assignments": [
+						{
+							"id": "14f3d10c-033e-436b-881e-55eb7205948d",
+							"name": "text",
+							"value": "=Denied {{ $json.data.benefit }} for claim {{ $json.data.claim_id }}: {{ $json.data.reason.message }}",
+							"type": "string"
+						}
+					]
+				},
+				"options": {}
+			},
+			"id": "1239dc84-6053-4b3e-ae6d-5ab7c7500e4b",
+			"name": "Write the message",
+			"type": "n8n-nodes-base.set",
+			"typeVersion": 3.4,
+			"position": [240, 300]
+		},
+		{
+			"parameters": {},
+			"id": "cd1b6e68-e56e-4f7b-9787-847766460af3",
+			"name": "Post to your channel",
+			"type": "n8n-nodes-base.noOp",
+			"typeVersion": 1,
+			"position": [480, 300]
+		},
+		{
+			"parameters": {
+				"content": "## Post denied evaluations to a channel\nAbuseZero sends every evaluation that returns deny. **Write the message** turns it into one line with the benefit, the claim ID and the reason. Replace **Post to your channel** with your own message step.\n\nThe key needs `operations:general` and `operations:configuration`. Publish the workflow on an n8n with a public HTTPS address.",
+				"height": 280,
+				"width": 420
+			},
+			"id": "f4330ce2-d721-47fe-9452-cb75d89663c0",
+			"name": "About this workflow",
+			"type": "n8n-nodes-base.stickyNote",
+			"typeVersion": 1,
+			"position": [-20, -40]
+		}
+	],
+	"connections": {
+		"When an evaluation is denied": {
+			"main": [[{ "node": "Write the message", "type": "main", "index": 0 }]]
+		},
+		"Write the message": {
+			"main": [[{ "node": "Post to your channel", "type": "main", "index": 0 }]]
+		}
+	},
+	"settings": {
+		"executionOrder": "v1"
+	}
+}
