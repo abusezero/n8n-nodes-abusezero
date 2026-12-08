@@ -1,6 +1,6 @@
 {
 	"name": "@abusezero/n8n-nodes-abusezero",
-	"version": "0.1.0",
+	"version": "0.1.1",
 	"description": "Abuse prevention API for SaaS. Prevent users from creating extra accounts to repeatedly claim your trials, free plans, credits, and other benefits.",
 	"license": "MIT",
 	"homepage": "https://github.com/abusezero/n8n-nodes-abusezero#readme",

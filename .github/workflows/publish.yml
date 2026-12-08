@@ -76,7 +76,8 @@ jobs:
           set -euo pipefail
           npm install --global --ignore-scripts npm@11.20.0
           [[ "$(ls package | wc -l)" -eq 1 ]]
-          archive=$(ls package/abusezero-n8n-nodes-abusezero-*.tgz)
+          # An absolute path, because npm reads a relative one such as package/x.tgz as a GitHub repository.
+          archive=$(ls "$GITHUB_WORKSPACE"/package/abusezero-n8n-nodes-abusezero-*.tgz)
           # Uses the Production environment's NPM_TOKEN when it's set, and npm trusted publishing otherwise.
           if [[ -n "$NPM_TOKEN" ]]; then export NODE_AUTH_TOKEN="$NPM_TOKEN"; fi
           npm publish "$archive" --provenance --access public --ignore-scripts
