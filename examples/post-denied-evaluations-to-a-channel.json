@@ -4,8 +4,9 @@
 		{
 			"parameters": {
 				"events": ["evaluation.completed"],
-				"benefitIds": "",
-				"deniedOnly": true
+				"options": {
+					"deniedOnly": true
+				}
 			},
 			"id": "e494f877-58c5-40d4-a18d-8af5b7ee278f",
 			"name": "When an evaluation is denied",

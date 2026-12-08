@@ -58,21 +58,30 @@ export class AbuseZeroTrigger implements INodeType {
 				description: 'The events that start the workflow',
 			},
 			{
-				displayName: 'Benefit IDs',
-				name: 'benefitIds',
-				type: 'string',
-				default: '',
-				placeholder: 'e.g. 82497955303157040896, 82497955303157040897',
-				description:
-					'Comma-separated benefit IDs. Limits events tied to a benefit, such as evaluations, outcomes and list entries, to these benefits. Leave it empty for every benefit, including benefits created later.',
-			},
-			{
-				displayName: 'Denied Evaluations Only',
-				name: 'deniedOnly',
-				type: 'boolean',
-				default: false,
-				description:
-					'Whether only evaluations that returned deny start the workflow. Applies to evaluation.completed.',
+				displayName: 'Options',
+				name: 'options',
+				type: 'collection',
+				placeholder: 'Add Option',
+				default: {},
+				options: [
+					{
+						displayName: 'Benefit IDs',
+						name: 'benefitIds',
+						type: 'string',
+						default: '',
+						placeholder: 'e.g. 82497955303157040896, 82497955303157040897',
+						description:
+							'Comma-separated benefit IDs. Limits events tied to a benefit, such as evaluations, outcomes and list entries, to these benefits. Leave it empty for every benefit, including benefits created later.',
+					},
+					{
+						displayName: 'Denied Evaluations Only',
+						name: 'deniedOnly',
+						type: 'boolean',
+						default: false,
+						description:
+							'Whether only evaluations that returned deny start the workflow. Applies to evaluation.completed.',
+					},
+				],
 			},
 		],
 	};

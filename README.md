@@ -102,10 +102,12 @@ The AbuseZero node can be connected to n8n's AI Agent node as a tool. Each evalu
 The **AbuseZero Trigger** starts a workflow each time AbuseZero sends one of the chosen webhook events. When you publish the workflow, the trigger adds a [webhook endpoint](https://docs.abusezero.com/docs/concepts/webhooks?utm_source=npm&utm_medium=package) for the workflow's n8n address to your AbuseZero workspace. When you unpublish it, the trigger deletes that endpoint.
 
 - **Events** are the [event types](https://docs.abusezero.com/docs/api-reference/webhook-events?utm_source=npm&utm_medium=package#event-types) that start the workflow.
-- **Benefit IDs** limits events tied to a benefit, such as evaluations, outcomes and list entries, to these benefits. Leave it empty for every benefit.
-- **Denied Evaluations Only** starts the workflow only for evaluations that returned `deny`. It applies to `evaluation.completed`.
+- **Options → Benefit IDs** limits events tied to a benefit, such as evaluations, outcomes and list entries, to these benefits. Leave it out for every benefit.
+- **Options → Denied Evaluations Only** starts the workflow only for evaluations that returned `deny`. It applies to `evaluation.completed`.
 
-Each event starts one execution, with the [event](https://docs.abusezero.com/docs/api-reference/webhook-events?utm_source=npm&utm_medium=package#the-event-object) as its item: `id`, `type`, `created_at`, `test` and `data`.
+A workflow made with 0.1.1 keeps both filters until it's published again. Before you publish it again, set them under **Options**.
+
+Each event starts one execution, with the [event](https://docs.abusezero.com/docs/api-reference/webhook-events?utm_source=npm&utm_medium=package#the-event-object) as its item, including `id`, `type`, `created_at`, `test` and `data`.
 
 **What the trigger needs:**
 

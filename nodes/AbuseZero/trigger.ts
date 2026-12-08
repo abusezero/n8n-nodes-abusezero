@@ -70,10 +70,10 @@ export function endpointSettings(context: IHookFunctions): EndpointSettings {
 	const events = Array.isArray(chosen) ? chosen.map(String).filter((event) => event !== '') : [];
 	if (events.length === 0)
 		throw new NodeOperationError(context.getNode(), "Choose at least one event in 'Events'");
-	const benefitIds = splitIds(context.getNodeParameter('benefitIds', ''));
-	const deniedOnly =
-		events.includes('evaluation.completed') &&
-		context.getNodeParameter('deniedOnly', false) === true;
+	const options = context.getNodeParameter('options', {});
+	const chosenOptions = typeof options === 'object' && options !== null ? (options as IDataObject) : {};
+	const benefitIds = splitIds(chosenOptions.benefitIds);
+	const deniedOnly = events.includes('evaluation.completed') && chosenOptions.deniedOnly === true;
 	return { events, benefit_ids: benefitIds, denied_only: deniedOnly };
 }
 
